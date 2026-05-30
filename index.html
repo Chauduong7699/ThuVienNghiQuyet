@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HỆ THỐNG TRA CỨU NGHỊ QUYẾT</title>
+  
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/Style.css') }}">
+  
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='image/logo.png') }}">
+  <meta name="theme-color" content="#660000">
+
+  <script>
+    // Đăng ký Service Worker ngầm dưới trình duyệt để hỗ trợ cài đặt App
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/static/sw.js')
+          .then(reg => console.log('Hệ thống PWA sẵn sàng:', reg.scope))
+          .catch(err => console.log('Lỗi PWA:', err));
+      });
+    }
+  </script>
+</head>
+<body>
+
+<div id="intro">
+  <div class="intro-box">
+    <img src="{{ url_for('static', filename='image/logo.png') }}" class="intro-logo" alt="Logo Đảng">
+    <h1 class="intro-title">TRA CỨU NGHỊ QUYẾT</h1>
+    <h2 class="intro-subtitle">ĐẢNG ỦY PHÒNG QUẢN LÝ HỌC VIÊN</h2>
+    <div class="loader"></div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button id="mobileMenuBtn" class="mobile-menu-toggle" onclick="toggleMobileSidebar()">📚 Văn Kiện</button>
+    
+    <img src="{{ url_for('static', filename='image/logo.png') }}" class="header-logo" alt="Logo">
+    <span class="group-name">ĐẢNG ỦY PHÒNG QUẢN LÝ HỌC VIÊN</span>
+  </div>
+  <div class="topbar-right" style="display: flex; align-items: center; gap: 15px;">
+    <span>Đ/c: <strong>{{ session.get('fullname', 'Cán bộ') }}</strong></span>
+    <button onclick="logout()" style="background: #eedcb3; color: #700000; border: 1px solid #b8a673; padding: 4px 8px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px;">Đăng Xuất</button>
+  </div>
+</header>
+
+<main class="dashboard-layout">
+  <section class="sidebar-panel">
+    <div class="panel-header">📚 THƯ VIỆN VĂN KIỆN SỐ</div>
+    <div id="sidebarLawList" class="sidebar-list">
+      <div class="loading-item">⏳ Đang tải danh sách...</div>
+    </div>
+  </section>
+
+  <section class="chat-panel">
+    <div class="app-banner">
+      <h3>HỆ THỐNG TRỢ LÝ AI TRA CỨU NGHỊ QUYẾT CHUYÊN SÂU</h3>
+    </div>
+
+    <div class="toolbar">
+      <label class="btn-action upload-label">
+        📄 Chọn File PDF
+        <input type="file" id="pdfFile" hidden onchange="updateFileName()">
+      </label>
+      <button class="btn-action btn-primary" onclick="uploadPDF()">Tải Lên</button>
+      <button class="btn-action btn-danger" onclick="newChat()">Làm Mới</button>
+    </div>
+    
+    <div id="fileSelected"></div>
+    
+    <div id="chatBox" class="chat-box"></div>
+
+    <div class="input-area">
+      <input type="text" id="question" placeholder="Đồng chí nhập nội dung cần tra cứu..." onkeydown="if(event.key==='Enter') ask()">
+      <button id="sendBtn" onclick="ask()">Gửi</button>
+    </div>
+  </section>
+</main>
+
+<script>
+// Cập nhật tên file PDF khi vừa chọn xong
+function updateFileName() {
+  const file = document.getElementById("pdfFile").files[0];
+  document.getElementById("fileSelected").innerText = file ? "📁 Đang chọn: " + file.name : "";
+}
+
+// Chèn tin nhắn vào hộp thoại chat
+function appendMessage(role, text) {
+  const box = document.getElementById("chatBox");
+  const div = document.createElement("div");
+  // Giữ nguyên class cấu trúc gốc để nhận CSS: .msg.user hoặc .msg.ai
+  div.className = "msg " + role; 
+  
+  if (role === 'ai') {
+    // Tạo sẵn cấu trúc Avatar ngôi sao và khung chứa nội dung trống
+    div.innerHTML = `<div class="ai-avatar">★</div><div class="msg-content"></div>`;
+    box.appendChild(div);
+    
+    const contentDiv = div.querySelector(".msg-content");
+    
+    // 🔥 HIỆU ỨNG CHỮ CHẠY TỪ TỪ CHO AI KHÔNG LÀM LỖI GIAO DIỆN
+    let i = 0;
+    function typeWriter() {
+      if (i < text.length) {
+        // Nếu gặp ký tự xuống dòng từ AI, chuyển đổi thành thẻ <br> để xuống hàng chuẩn chỉnh
+        if (text.substr(i, 1) === "\n") {
+          contentDiv.innerHTML += "<br>";
+        } else {
+          contentDiv.innerHTML += text.substr(i, 1);
+        }
+        i++;
+        box.scrollTop = box.scrollHeight; // Cuộn mượt mà theo tiến trình chữ gõ
+        setTimeout(typeWriter, 15); // Tốc độ chạy chữ (15ms mỗi ký tự)
+      }
+    }
+    typeWriter();
+    
+  } else {
+    // Nếu là câu hỏi của cán bộ (User) thì hiển thị nguyên khối ngay lập tức
+    div.innerHTML = `<div class="msg-content">${text.replace(/\n/g, "<br>")}</div>`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+  
+  return div; // Trả về đối tượng thẻ để hàm ask() xóa tin nhắn chờ dễ dàng
+}
+
+// Xử lý tải tập tin PDF lên máy chủ
+function uploadPDF() {
+  const fileInput = document.getElementById("pdfFile");
+  const file = fileInput.files[0];
+  if (!file) return alert("Báo cáo đồng chí, chưa chọn văn bản PDF cần tải lên!");
+
+  const fd = new FormData();
+  fd.append("file", file);
+  appendMessage("ai", "⏳ Hệ thống đang nạp dữ liệu phân tích cấu trúc văn kiện...");
+
+  fetch("/upload", { method: "POST", body: fd })
+    .then(r => r.json())
+    .then(d => {
+      appendMessage("ai", d.message);
+      fileInput.value = "";
+      document.getElementById("fileSelected").innerText = "";
+    });
+}
+
+// Gửi câu hỏi tra cứu tới trợ lý AI
+function ask() {
+  const inputField = document.getElementById("question");
+  const sendButton = document.getElementById("sendBtn");
+  const q = inputField.value.trim();
+  if (!q) return;
+
+  // 1. Hiển thị câu hỏi của cán bộ lên màn hình
+  appendMessage("user", q);
+  inputField.value = "";
+  
+  // 2. Tạo tin nhắn trạng thái chờ
+  const loadingMsg = appendMessage("ai", "⏳ Trợ lý AI đang tra soát văn kiện, đồng chí vui lòng đợi...");
+
+  inputField.disabled = true;
+  sendButton.disabled = true;
+  sendButton.innerText = "⏳...";
+
+  fetch("/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question: q })
+  })
+    .then(r => r.json())
+    .then(d => {
+      // 🔥 XÓA TIN NHẮN LOADING CŨ ĐI
+      loadingMsg.remove();
+      
+      // 🔥 GỌI HÀM MỚI ĐỂ CHỮ CHẠY TỪ TỪ RA
+      appendMessage("ai", d.answer || "❌ Hệ thống không tìm thấy kết quả phù hợp trong văn kiện.");
+    })
+    .catch(() => {
+      loadingMsg.remove();
+      appendMessage("ai", "❌ Lỗi kết nối đến máy chủ AI.");
+    })
+    .finally(() => {
+      inputField.disabled = false;
+      sendButton.disabled = false;
+      sendButton.innerText = "Gửi";
+      inputField.focus();
+    });
+}
+// Hàm xử lý đăng xuất hệ thống
+function logout() {
+  if(confirm("Đồng chí có chắc chắn muốn đăng xuất khỏi hệ thống tra cứu không?")) {
+    fetch("/logout", { method: "POST" })
+      .then(r => r.json())
+      .then(() => {
+        window.location.reload();
+      });
+  }
+}
+// Xem danh sách các nghị quyết hiện có trong hệ thống RAG
+function showLawList() {
+  fetch("/get_laws")
+    .then(r => r.json())
+    .then(d => {
+      if (d.laws && d.laws.length > 0) {
+        appendMessage("ai", "📚 CÁC NGHỊ QUYẾT ĐANG CÓ TRONG HỆ THỐNG:\n" + d.laws.map(n => `• ${n}`).join("\n"));
+      } else {
+        appendMessage("ai", "⚠️ Hệ thống chưa lưu trữ dữ liệu văn kiện nào.");
+      }
+    });
+}
+
+// Làm sạch hộp thoại chat và tạo lời chào ban đầu
+function newChat() {
+  // 1. Xóa lịch sử trên giao diện Web
+  document.getElementById("chatBox").innerHTML = "";
+  
+  // 2. Gọi API để xóa sạch Session lịch sử dưới Server Python
+  fetch("/clear_chat", { method: "POST" })
+    .then(r => r.json())
+    .then(() => {
+      appendMessage("ai", "Chào đồng chí! Trợ lý AI tra cứu văn kiện Nghị quyết của Đảng ủy phòng Quản lý học viên đã sẵn sàng phục vụ.");
+    });
+}
+
+// Xử lý hiệu ứng ẩn màn hình chờ Intro sau khi tải trang xong
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.getElementById("intro").classList.add("hide"); // Ẩn intro mượt mà
+    newChat(); // Tạo câu chào
+    loadSidebarLaws(); // 🔥 Tự động nạp danh sách file vào cột trái khi vào trang
+  }, 2500);
+});
+
+// Hàm tự động gọi API lấy danh sách file hiển thị lên Sidebar
+function loadSidebarLaws() {
+  const sidebar = document.getElementById("sidebarLawList");
+  fetch("/get_laws")
+    .then(r => r.json())
+    .then(d => {
+      if (d.laws && d.laws.length > 0) {
+        sidebar.innerHTML = d.laws.map(n => `
+          <div class="law-item">
+            <span class="law-icon">📜</span>
+            <span class="law-name-text" title="${n}">${n}</span>
+          </div>
+        `).join("");
+      } else {
+        sidebar.innerHTML = `<div class="empty-item">⚠️ Hệ thống chưa lưu trữ dữ liệu văn kiện nào.</div>`;
+      }
+    })
+    .catch(() => {
+      sidebar.innerHTML = `<div class="empty-item">❌ Lỗi nạp dữ liệu thư viện.</div>`;
+    });
+}
+// Hàm xử lý bật/tắt đóng mở danh mục văn bản trên điện thoại
+function toggleMobileSidebar() {
+  const sidebar = document.querySelector(".sidebar-panel");
+  if (sidebar) {
+    sidebar.classList.toggle("mobile-active"); // Thêm hoặc gỡ class kích hoạt trượt
+  }
+}
+
+// Tối ưu thêm: Nếu đang mở danh mục trên điện thoại mà cán bộ chạm vào vùng ngoài danh mục hoặc chọn file, tự động thu gọn lại
+document.addEventListener("click", function(event) {
+  const sidebar = document.querySelector(".sidebar-panel");
+  const menuBtn = document.getElementById("mobileMenuBtn");
+  
+  if (window.innerWidth <= 768 && sidebar && sidebar.classList.contains("mobile-active")) {
+    // Nếu click ra ngoài vùng Sidebar và không phải click vào nút bật tắt Menu
+    if (!sidebar.contains(event.target) && !menuBtn.contains(event.target)) {
+      sidebar.classList.remove("mobile-active");
+    }
+  }
+});
+</script>
+</body>
+</html>

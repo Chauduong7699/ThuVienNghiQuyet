@@ -1,0 +1,7 @@
+flask
+pymupdf
+langchain
+faiss-cpu
+sentence-transformers
+ollama
+python-dotenv

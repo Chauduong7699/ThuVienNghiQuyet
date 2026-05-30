@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>ĐĂNG NHẬP HỆ THỐNG TRA CỨU</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .auth-container {
+      max-width: 400px;
+      width: 90%;
+      margin: 60px auto;
+      background: #fffbf2;
+      border: 2px solid #d4af37;
+      border-radius: 14px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+      overflow: hidden;
+    }
+    .auth-form { padding: 25px; display: flex; flex-direction: column; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-weight: bold; color: #700000; font-size: 14px; }
+    .form-group input { padding: 11px; border-radius: 6px; border: 1px solid #c8b995; font-size: 14px; outline: none; }
+    .form-group input:focus { border-color: #a00000; box-shadow: 0 0 4px rgba(160,0,0,0.2); }
+    .auth-toggle { text-align: center; font-size: 13.5px; color: #555; margin-top: 10px; cursor: pointer; }
+    .auth-toggle span { color: #a00000; font-weight: bold; text-decoration: underline; }
+    .auth-btn { padding: 12px; background: linear-gradient(to bottom, #bd0000, #900000); color: #ffde1a; border: none; font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+    .auth-btn:hover { background: #bd0000; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div id="intro">
+  <div class="intro-box">
+    <img src="{{ url_for('static', filename='image/logo.png') }}" class="intro-logo" alt="Logo Đảng">
+    <h1 class="intro-title">HỆ THỐNG TRA CỨU NGHỊ QUYẾT</h1>
+    <h2 class="intro-subtitle">ĐẢNG ỦY PHÒNG QUẢN LÝ HỌC VIÊN</h2>
+    <div class="loader"></div>
+  </div>
+</div>
+<header class="topbar">
+  <div class="topbar-left">
+    <img src="{{ url_for('static', filename='image/logo.png') }}" class="header-logo" alt="Logo">
+    <span class="group-name">ĐẢNG ỦY PHÒNG QUẢN LÝ HỌC VIÊN</span>
+  </div>
+  <div class="topbar-right">Đăng nhập/Đăng ký</div>
+</header>
+
+<div class="auth-container">
+  <div class="app-banner">
+    <h3 id="formTitle">HỆ THỐNG XÁC THỰC ĐĂNG NHẬP</h3>
+  </div>
+
+  <div id="loginForm" class="auth-form">
+    <div class="form-group">
+      <label>Tài khoản (Tên viết liền không dấu)</label>
+      <input type="text" id="loginUser" placeholder="Ví dụ: choudg">
+    </div>
+    <div class="form-group">
+      <label>Mật khẩu</label>
+      <input type="password" id="loginPass" placeholder="••••••••">
+    </div>
+    <button class="auth-btn" onclick="handleLogin()">ĐĂNG NHẬP</button>
+    <div class="auth-toggle" onclick="toggleForm(true)">Chưa có tài khoản? <span>Đăng ký tại đây</span></div>
+  </div>
+
+  <div id="registerForm" class="auth-form hidden">
+    <div class="form-group">
+      <label>Họ và tên đồng chí</label>
+      <input type="text" id="regName" placeholder="Ví dụ: Dương Ngọc Minh Châu">
+    </div>
+    <div class="form-group">
+      <label>Tài khoản đăng ký</label>
+      <input type="text" id="regUser" placeholder="Ví dụ: choudg">
+    </div>
+    <div class="form-group">
+      <label>Mật khẩu bảo mật</label>
+      <input type="password" id="regPass" placeholder="••••••••">
+    </div>
+    <button class="auth-btn" onclick="handleRegister()">ĐĂNG KÝ TÀI KHOẢN</button>
+    <div class="auth-toggle" onclick="toggleForm(false)">Đã có tài khoản? <span>Quay lại Đăng nhập</span></div>
+  </div>
+</div>
+
+<script>
+function toggleForm(isRegister) {
+  const loginForm = document.getElementById("loginForm");
+  const registerForm = document.getElementById("registerForm");
+  const formTitle = document.getElementById("formTitle");
+
+  if (isRegister) {
+    // Chuyển sang Đăng ký
+    loginForm.classList.add("hidden");
+    registerForm.classList.remove("hidden");
+    registerForm.classList.add("smooth-fade-in"); // Thêm hiệu ứng mượt
+    formTitle.innerText = "ĐĂNG KÝ TÀI KHOẢN CÁN BỘ";
+  } else {
+    // Quay lại Đăng nhập
+    registerForm.classList.add("hidden");
+    loginForm.classList.remove("hidden");
+    loginForm.classList.add("smooth-fade-in"); // Thêm hiệu ứng mượt
+    formTitle.innerText = "HỆ THỐNG XÁC THỰC ĐĂNG NHẬP";
+  }
+}
+
+function handleLogin() {
+  const u = document.getElementById("loginUser").value.trim();
+  const p = document.getElementById("loginPass").value;
+  if(!u || !p) return alert("Báo cáo đồng chí, vui lòng nhập đầy đủ thông tin!");
+
+  fetch("/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: u, password: p })
+  })
+  .then(r => r.json())
+  .then(d => {
+    alert(d.message);
+    if(d.status === "success") window.location.href = "/";
+  });
+}
+
+function handleRegister() {
+  const name = document.getElementById("regName").value.trim();
+  const u = document.getElementById("regUser").value.trim();
+  const p = document.getElementById("regPass").value;
+  if(!name || !u || !p) return alert("Báo cáo đồng chí, vui lòng điền đầy đủ các trường dữ liệu!");
+
+  fetch("/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: u, password: p, fullname: name })
+  })
+  .then(r => r.json())
+  .then(d => {
+    alert(d.message);
+    if(d.status === "success") toggleForm(false);
+  });
+}
+// Hiệu ứng ẩn màn hình Intro mượt mà sau 2 giây khi vào trang đăng nhập
+document.addEventListener("DOMContentLoaded", function() {
+  const introScreen = document.getElementById("intro");
+  if (introScreen) {
+    setTimeout(() => {
+      introScreen.classList.add("fade-out"); // Kích hoạt hiệu ứng mờ dần từ Style.css
+      setTimeout(() => {
+        introScreen.style.display = "none";  // Ẩn hẳn sau khi mờ xong
+      }, 600);
+    }, 2000); // 2000ms = 2 giây hiển thị Intro trang nghiêm
+  }
+});
+
+</script>
+</body>
+</html>

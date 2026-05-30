@@ -1,0 +1,22 @@
+{
+  "name": "Hệ Thống Tra Cứu Nghị Quyết Đảng Ủy",
+  "short_name": "Tra Cứu Đảng Ủy",
+  "description": "Trợ lý AI tra cứu văn kiện Đảng ủy Phòng Quản lý Học viên",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#800000",
+  "theme_color": "#660000",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/image/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/stayic/image/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

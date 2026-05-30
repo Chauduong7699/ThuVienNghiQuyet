@@ -1,0 +1,523 @@
+/* Thiết lập font chữ chuẩn chính luận trang nghiêm */
+* {
+  box-sizing: border-box;
+  font-family: "Times New Roman", Times, serif, system-ui;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  
+  /* 🔥 GIẢI PHÁP CHUẨN: Sử dụng ảnh Trong_dong.png làm hình nền trung tâm */
+  background: linear-gradient(rgba(128, 0, 0, 0.93), rgba(102, 0, 0, 0.95)), 
+              url('/static/image/Trong_dong.png');
+              
+  background-repeat: no-repeat;
+  background-position: center center;
+  
+  /* Đẩy kích thước lớn lên bao quát toàn bộ màn hình (bằng 110% chiều cao hiển thị) */
+  background-size: auto 360vh; 
+  background-attachment: fixed; /* Giữ cố định họa tiết khi cuộn trang */
+  background-color: #660000;
+}
+
+/* THÀNH PHẦN HEADER CHÍNH */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  background: linear-gradient(to right, #500000, #7a0000);
+  color: #ffde1a;
+  border-bottom: 3px solid #ffde1a;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-logo {
+  height: 36px;
+  width: auto;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+.group-name {
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+.topbar-right {
+  font-weight: bold;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+/* KHUNG CHỨA TOÀN BỘ APP CHAT */
+.container {
+  max-width: 500px;
+  width: 92%;
+  margin: 24px auto;
+  background: #fffbf2; /* Màu giấy ngà thanh lịch, không bị lóa mắt */
+  border: 2px solid #d4af37;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 120px);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+  overflow: hidden;
+}
+
+.app-banner {
+  background: #660000;
+  color: #ffde1a;
+  text-align: center;
+  padding: 8px;
+  font-size: 13px;
+  font-weight: bold;
+  border-bottom: 1px solid #d4af37;
+  letter-spacing: 0.5px;
+}
+.app-banner h3 { margin: 0; }
+
+/* THANH ĐIỀU KHIỂN (TOOLBAR) */
+.toolbar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #eedcb3;
+  border-bottom: 1px solid #d4c49d;
+}
+
+.btn-action {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #b8a673;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.upload-label {
+  background: #ffffff;
+  color: #444;
+}
+.upload-label:hover { background: #f5f5f5; }
+
+.btn-primary { background: #a00000; color: white; border-color: #700000; }
+.btn-primary:hover { background: #cc0000; }
+
+.btn-danger { background: #d97706; color: white; border-color: #b45309; }
+.btn-danger:hover { background: #ea580c; }
+
+.btn-success { background: #15803d; color: white; border-color: #166534; }
+.btn-success:hover { background: #16a34a; }
+
+#fileSelected {
+  padding: 4px 14px;
+  font-size: 12px;
+  color: #700000;
+  background: #fdf5df;
+  font-weight: bold;
+}
+
+/* HỘP THOẠI CHAT HỆ THỐNG */
+.chat-box {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #fffbf2;
+}
+
+/* ĐỊNH DẠNG TIN NHẮN */
+.msg {
+  max-width: 85%;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.msg-content {
+  padding: 11px 15px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+/* Tin nhắn của người dùng */
+.msg.user {
+  align-self: flex-end;
+}
+.msg.user .msg-content {
+  background: linear-gradient(135deg, #a80000, #d60000);
+  color: #ffffff;
+  border-bottom-right-radius: 2px;
+}
+
+/* Tin nhắn của trợ lý AI */
+.msg.ai {
+  align-self: flex-start;
+}
+.msg.ai .msg-content {
+  background: #ffffff;
+  border: 1px solid #d4af37;
+  color: #111111;
+  border-bottom-left-radius: 2px;
+}
+
+.ai-avatar {
+  width: 28px;
+  height: 28px;
+  background: #ffde1a;
+  color: #a00000;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  font-size: 14px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  flex-shrink: 0;
+}
+
+/* KHU VỰC NHẬP DỮ LIỆU CHAT CHÂN TRANG */
+.input-area {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  background: #fdfaf2;
+  border-top: 1px solid #e2d7ba;
+}
+
+.input-area input {
+  flex: 1;
+  padding: 11px 14px;
+  border-radius: 6px;
+  border: 1px solid #c8b995;
+  font-size: 14.5px;
+  background: #ffffff;
+  outline: none;
+}
+.input-area input:focus {
+  border-color: #a00000;
+  box-shadow: 0 0 4px rgba(160, 0, 0, 0.2);
+}
+
+.input-area button {
+  padding: 11px 20px;
+  border-radius: 6px;
+  border: none;
+  background: linear-gradient(to bottom, #bd0000, #900000);
+  color: #ffde1a;
+  font-weight: bold;
+  font-size: 14.5px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  transition: background 0.2s;
+}
+.input-area button:hover {
+  background: #bd0000;
+}
+
+/* TOÀN BỘ CẤU TRÚC MÀN HÌNH CHỜ ĐẢNG KHOÁ TÂM TUYỆT ĐỐI */
+#intro {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle at center, #8a0000 30%, #300000 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+#intro.hide {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.intro-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  padding: 20px;
+}
+
+/* ĐỊNH DẠNG FILE ẢNH LOGO GỐC CHUẨN, KHÔNG BÓP MÉO */
+.intro-logo {
+  width: 170px;
+  height: auto;
+  display: block;
+  margin-bottom: 24px;
+  /* Hiệu ứng hào quang vàng tỏa sáng xung quanh búa liềm */
+  filter: drop-shadow(0 0 20px rgba(255, 222, 26, 0.65)) drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+}
+
+.intro-title {
+  font-size: 36px;
+  font-weight: bold;
+  color: #ffde1a;
+  margin: 0;
+  letter-spacing: 1px;
+  text-shadow: 2px 3px 6px rgba(0, 0, 0, 0.6);
+}
+
+.intro-subtitle {
+  margin-top: 12px;
+  font-size: 17px;
+  color: #ffffff;
+  letter-spacing: 0.8px;
+  font-weight: normal;
+  text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* VÒNG XOAY TẢI TIẾN TRÌNH */
+.loader {
+  margin-top: 35px;
+  width: 38px;
+  height: 38px;
+  border: 4px solid rgba(255, 255, 255, 0.15);
+  border-top: 4px solid #ffde1a;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ĐÁP ỨNG THIẾT BỊ DI ĐỘNG */
+@media (max-width: 480px) {
+  .container {
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+    height: calc(100vh - 65px);
+    border: none;
+  }
+  .intro-title { font-size: 28px; }
+  .intro-subtitle { font-size: 14px; }
+  .group-name { font-size: 13px; }
+}
+/* ==========================================================================
+   HIỆU ỨNG CHUYỂN CẢNH MƯỢT MÀ (ANIMATIONS)
+   ========================================================================== */
+
+/* 1. Hiệu ứng mờ dần và trượt nhẹ từ dưới lên cho các khối khung (Form, Chatbox) */
+.smooth-fade-in {
+  animation: cubicFadeIn 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes cubicFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px); /* Trượt nhẹ từ dưới lên */
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 2. Hiệu ứng biến mất mượt mà cho màn hình Intro Loading */
+#intro.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+/* 3. Hiệu ứng mượt cho các tin nhắn bong bóng khi xuất hiện */
+.msg-bubble {
+  animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  transition: all 0.3s ease;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Tối ưu hiệu ứng di chuột (hover) cho các nút bấm */
+.auth-btn, .send-btn, button {
+  transition: all 0.25s ease-in-out !important;
+}
+.auth-btn:active, button:active {
+  transform: scale(0.97); /* Hiệu ứng lún nút khi nhấn */
+}
+/* Thay thế hoặc bổ sung cho Container cũ */
+.dashboard-layout {
+  max-width: 1300px; /* Độ rộng lý tưởng lấp đầy màn hình lớn */
+  width: 96%;
+  margin: 20px auto;
+  display: flex;
+  gap: 20px;
+  height: calc(100vh - 120px); /* Tự động trừ chiều cao của thanh Topbar */
+}
+
+/* 1. ĐỊNH DẠNG CỘT TRÁI (THƯ VIỆN VĂN KIỆN) */
+.sidebar-panel {
+  flex: 0 0 280px;
+  background: rgba(255, 251, 242, 0.75) !important;
+  border: 2px solid #d4af37;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  backdrop-filter: blur(4px);
+}
+
+.panel-header {
+  background: #660000;
+  color: #ffde1a;
+  padding: 12px;
+  font-weight: bold;
+  font-size: 14px;
+  text-align: center;
+  border-bottom: 2px solid #d4af37;
+  letter-spacing: 0.5px;
+}
+
+.sidebar-list {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #fbf6eb;
+}
+
+.law-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #e6dbbd;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: #333333;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+.law-item:hover {
+  border-color: #a00000;
+  background: #fdf5df;
+  transform: translateX(4px);
+}
+
+.law-icon { font-size: 15px; }
+.law-name-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 2. ĐỊNH DẠNG CỘT PHẢI (KHUNG CHAT) */
+.chat-panel {
+  flex: 1;
+  background: rgba(255, 251, 242, 0.75) !important;
+  border: 2px solid #d4af37;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+}
+
+/* Ẩn class container cũ nếu chưa xóa trong HTML */
+.container { display: none !important; }
+
+/* ĐÁP ỨNG DI ĐỘNG */
+/* Nút bấm Menu trên thanh Topbar - Mặc định ẩn trên máy tính (PC) */
+.mobile-menu-toggle {
+  display: none;
+  background: #ffde1a;
+  color: #700000;
+  border: 1px solid #d4af37;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 12.5px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+@media (max-width: 768px) {
+  /* Hiện nút Menu trên điện thoại */
+  .mobile-menu-toggle {
+    display: block;
+  }
+  
+  .dashboard-layout {
+    flex-direction: column;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    height: calc(100vh - 65px); /* Khớp sát màn hình đứng */
+    gap: 0;
+  }
+
+  /* BIẾN SIDEBAR THÀNH DRAWER TRƯỢT TRÊN ĐIỆN THOẠI */
+  .sidebar-panel {
+    position: fixed;
+    top: 60px; /* Nằm ngay dưới thanh Topbar */
+    left: 0;
+    width: 260px; /* Độ rộng vùng trượt ra */
+    height: calc(100vh - 60px);
+    z-index: 999;
+    border-radius: 0;
+    border-top: none;
+    border-bottom: none;
+    border-right: 2px solid #d4af37;
+    
+    /* Hiệu ứng giấu khối ngầm bên sườn trái */
+    transform: translateX(-100%); 
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); /* Trượt siêu mượt */
+    box-shadow: 5px 0 25px rgba(0,0,0,0.4);
+  }
+
+  /* Khi class mobile-active được kích hoạt qua JS -> Trượt ra màn hình */
+  .sidebar-panel.mobile-active {
+    transform: translateX(0);
+  }
+
+  /* CỘT KHUNG CHÁT TRÊN ĐIỆN THOẠI - PHỦ KÍN MÀN HÌNH */
+  .chat-panel {
+    border-radius: 0;
+    border: none;
+    flex: 1;
+    height: 100%;
+  }
+  
+  .app-banner h3 {
+    font-size: 14px; /* Giảm cỡ chữ tiêu đề banner trên điện thoại cho đỡ thô */
+  }
+}
+.container { display: none !important; }
